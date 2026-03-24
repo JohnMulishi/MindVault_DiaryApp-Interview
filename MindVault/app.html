@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MindVault Journal — My Entries</title>
+  <link rel="stylesheet" href="base.css" />
+  <link rel="stylesheet" href="app.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lora:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+<body class="app-body">
+
+  <canvas id="bg-canvas"></canvas>
+
+  <!-- ── TOP NAV ── -->
+  <nav class="top-nav">
+    <div class="nav-left">
+      <i class="fas fa-feather-alt nav-logo"></i>
+      <span class="nav-title">MindVault</span>
+    </div>
+    <div class="nav-center">
+      <span class="sync-status" id="sync-status"></span>
+    </div>
+    <div class="nav-right">
+      <div class="user-avatar" id="user-avatar" onclick="toggleUserMenu()">A</div>
+      <div class="user-menu" id="user-menu">
+        <div class="user-menu-name" id="menu-user-name">—</div>
+        <div class="user-menu-email" id="menu-user-email">—</div>
+        <hr/>
+        <button onclick="logout()"><i class="fas fa-sign-out-alt"></i> Sign Out</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ── STATS BAR ── -->
+  <div class="stats-bar">
+    <div class="stat"><span id="stat-entries">0</span><label>Entries</label></div>
+    <div class="stat-divider"></div>
+    <div class="stat"><span id="stat-streak">0</span><label>Day Streak</label></div>
+    <div class="stat-divider"></div>
+    <div class="stat"><span id="stat-mood">—</span><label>Last Mood</label></div>
+  </div>
+
+  <!-- ── ENTRIES ── -->
+  <div class="entries-section">
+    <div class="section-header">
+      <h2>Your Entries</h2>
+      <button class="btn-new" onclick="openEditor(null)">
+        <i class="fas fa-plus"></i> New Entry
+      </button>
+    </div>
+    <div class="search-bar">
+      <i class="fas fa-search"></i>
+      <input type="text" id="search-input" placeholder="Search your journal…" oninput="filterEntries()" />
+    </div>
+    <div id="entries-list" class="entries-list"></div>
+    <div id="empty-state" class="empty-state hidden">
+      <i class="fas fa-book-open"></i>
+      <p>Your journal awaits.<br/>Write your first entry.</p>
+      <button class="btn-primary sm" onclick="openEditor(null)">Begin <i class="fas fa-feather-alt"></i></button>
+    </div>
+  </div>
+
+  <!-- ══════════════ EDITOR MODAL ══════════════ -->
+  <div id="editor-modal" class="modal-overlay hidden">
+    <div class="modal editor-modal">
+      <div class="modal-header">
+        <div class="modal-date" id="editor-date-display"></div>
+        <button class="modal-close" onclick="closeEditor()"><i class="fas fa-times"></i></button>
+      </div>
+      <input type="text" id="entry-title" class="entry-title-input" placeholder="Give this moment a title…" maxlength="80" />
+      <div class="mood-picker">
+        <span class="mood-label">How are you feeling?</span>
+        <div class="mood-options">
+          <button class="mood-opt" data-mood="😊 Happy"      onclick="selectMood(this)">😊</button>
+          <button class="mood-opt" data-mood="😔 Sad"        onclick="selectMood(this)">😔</button>
+          <button class="mood-opt" data-mood="😤 Angry"      onclick="selectMood(this)">😤</button>
+          <button class="mood-opt" data-mood="😰 Anxious"    onclick="selectMood(this)">😰</button>
+          <button class="mood-opt" data-mood="😌 Calm"       onclick="selectMood(this)">😌</button>
+          <button class="mood-opt" data-mood="🤩 Excited"    onclick="selectMood(this)">🤩</button>
+          <button class="mood-opt" data-mood="😴 Tired"      onclick="selectMood(this)">😴</button>
+          <button class="mood-opt" data-mood="🤔 Reflective" onclick="selectMood(this)">🤔</button>
+        </div>
+        <span class="selected-mood-text" id="selected-mood-text"></span>
+      </div>
+      <textarea id="entry-content" class="entry-textarea" placeholder="Pour your thoughts here… let the words flow freely." rows="10"></textarea>
+      <div class="editor-footer">
+        <div class="editor-actions-left">
+          <button class="btn-ai" id="btn-detect-emotion" onclick="detectEmotion()">
+            <i class="fas fa-brain"></i><span>Detect Emotion</span>
+          </button>
+          <button class="btn-ai" id="btn-summarize" onclick="generateSummary()">
+            <i class="fas fa-magic"></i><span>AI Summary</span>
+          </button>
+        </div>
+        <div class="editor-actions-right">
+          <button class="btn-delete-entry hidden" id="btn-delete-entry" onclick="deleteCurrentEntry()">
+            <i class="fas fa-trash"></i>
+          </button>
+          <button class="btn-save" onclick="saveEntry()">
+            <i class="fas fa-save"></i><span>Save</span>
+          </button>
+        </div>
+      </div>
+      <!-- AI Panel -->
+      <div id="ai-panel" class="ai-panel hidden">
+        <div class="ai-panel-header">
+          <span id="ai-panel-title">AI Insight</span>
+          <button onclick="closeAiPanel()"><i class="fas fa-times"></i></button>
+        </div>
+        <div id="ai-panel-content" class="ai-panel-content"></div>
+        <div id="ai-share-row" class="ai-share-row hidden">
+          <span>Share summary:</span>
+          <button class="share-btn twitter"  onclick="shareOn('Twitter')"><i class="fab fa-twitter"></i></button>
+          <button class="share-btn facebook" onclick="shareOn('Facebook')"><i class="fab fa-facebook-f"></i></button>
+          <button class="share-btn whatsapp" onclick="shareOn('WhatsApp')"><i class="fab fa-whatsapp"></i></button>
+          <button class="share-btn copy"     onclick="copySummary()"><i class="fas fa-copy"></i></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ VIEW MODAL ══════════════ -->
+  <div id="view-modal" class="modal-overlay hidden">
+    <div class="modal view-modal">
+      <div class="modal-header">
+        <div class="modal-date" id="view-date"></div>
+        <button class="modal-close" onclick="closeViewModal()"><i class="fas fa-times"></i></button>
+      </div>
+      <h2 id="view-title" class="view-title"></h2>
+      <div id="view-mood-badge" class="view-mood-badge"></div>
+      <div id="view-emotion-badge" class="view-emotion-badge hidden"></div>
+      <p id="view-content" class="view-content"></p>
+      <div class="view-footer">
+        <button class="btn-ai sm" onclick="editFromView()"><i class="fas fa-edit"></i> Edit</button>
+        <button class="btn-ai sm" onclick="summarizeFromView()"><i class="fas fa-magic"></i> AI Summary</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ API KEY MODAL ══════════════ -->
+  <div id="api-modal" class="modal-overlay hidden">
+    <div class="modal api-modal">
+      <div class="modal-header">
+        <span class="modal-heading">Anthropic API Key</span>
+        <button class="modal-close" onclick="closeApiModal()"><i class="fas fa-times"></i></button>
+      </div>
+      <p class="api-modal-desc">Enter your Anthropic API key to power AI features (emotion detection &amp; summary). Stored only in your browser.</p>
+      <div class="input-wrap">
+        <i class="fas fa-key"></i>
+        <input type="password" id="api-key-input" placeholder="sk-ant-…" />
+      </div>
+      <button class="btn-primary" style="margin-top:1rem;width:100%" onclick="saveApiKey()">
+        <span>Save Key</span><i class="fas fa-check"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast & FAB -->
+  <div id="toast" class="toast hidden"></div>
+  <button class="fab" id="fab" onclick="openEditor(null)">
+    <i class="fas fa-feather-alt"></i>
+  </button>
+
+  <script src="utils.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+/* ═══════════════════════════════════════════════════
+   MindVault— AUTH.CSS
+   Login & Register page styles
+═══════════════════════════════════════════════════ */
+
+.auth-body {
+  background: linear-gradient(135deg, #fdf6ec 0%, #f5ede0 50%, #efe6f5 100%);
+  background-attachment: fixed;
+}
+
+/* ── PAGE LAYOUT ── */
+.auth-page {
+  position: relative; z-index: 1;
+  min-height: 100dvh;
+  display: flex; align-items: center; justify-content: center;
+  padding: 1.5rem;
+}
+
+/* ── CARD ── */
+.auth-container {
+  width: 100%; max-width: 420px;
+  background: #fff;
+  border: 1px solid var(--border-med);
+  border-top: 3px solid var(--amber);
+  border-radius: var(--radius);
+  padding: 2.5rem 2rem;
+  box-shadow: var(--shadow), 0 0 60px rgba(200,112,58,.06);
+  animation: slideUp .5s cubic-bezier(.4,0,.2,1);
+}
+
+/* ── BRAND ── */
+.auth-brand { text-align: center; margin-bottom: 2rem; }
+.brand-icon {
+  width: 64px; height: 64px;
+  background: linear-gradient(135deg, var(--amber), var(--amber-dim));
+  border-radius: 18px;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 1.6rem; color: #fff;
+  margin-bottom: 1rem;
+  box-shadow: 0 4px 20px rgba(160,80,30,.3);
+}
+.auth-brand h1 {
+  font-family: var(--font-serif);
+  font-size: 1.75rem; font-weight: 700;
+  color: var(--amber-dim);
+  letter-spacing: -.02em;
+}
+.brand-sub {
+  color: var(--text-sec); font-size: .85rem; margin-top: .25rem;
+}
+
+/* ── TABS ── */
+.auth-tabs {
+  display: flex; gap: .5rem;
+  background: var(--ink-mid);
+  border-radius: var(--radius-sm);
+  padding: .3rem;
+  margin-bottom: 1.75rem;
+}
+.tab-btn {
+  flex: 1; padding: .6rem;
+  background: transparent; border: none;
+  color: var(--text-sec); font-family: var(--font-ui);
+  font-size: .9rem; font-weight: 500;
+  border-radius: 7px; cursor: pointer;
+  transition: var(--transition);
+}
+.tab-btn.active {
+  background: #fff;
+  color: var(--amber);
+  box-shadow: var(--shadow-sm);
+}
+
+/* ── FORMS ── */
+.auth-form { display: none; }
+.auth-form.active { display: block; animation: fadeIn .3s ease; }
+
+/* ── ERROR ── */
+.auth-error {
+  color: var(--rose); font-size: .82rem;
+  margin-top: .6rem; min-height: 1rem; text-align: center;
+}
